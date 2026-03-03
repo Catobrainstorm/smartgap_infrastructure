@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SmartGap — AWS Infrastructure Blueprint</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --primary: #0A0A0F;
+    --accent: #FF6B00;
+    --accent2: #FFB800;
+    --blue: #0066FF;
+    --green: #00C853;
+    --purple: #7C3AED;
+    --surface: #111118;
+    --surface2: #1A1A24;
+    --surface3: #22222F;
+    --border: #2A2A3A;
+    --text: #E8E8F0;
+    --text-muted: #888899;
+    --text-dim: #555566;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--primary);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* COVER PAGE */
+  .cover {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0A0A0F 0%, #0D0D1A 50%, #0A0F1A 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(255,107,0,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cover::after {
+    content: '';
+    position: absolute;
+    bottom: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,102,255,0.10) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cover-badge {
+    display: inline-block;
+    background: rgba(255,107,0,0.15);
+    border: 1px solid rgba(255,107,0,0.4);
+    color: var(--accent);
+    padding: 6px 18px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  .cover h1 {
+    font-size: clamp(42px, 7vw, 80px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 16px;
+  }
+
+  .cover h1 .orange { color: var(--accent); }
+  .cover h1 .blue { color: var(--blue); }
+
+  .cover-sub {
+    font-size: 20px;
+    color: var(--text-muted);
+    font-weight: 400;
+    max-width: 600px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+  }
+
+  .cover-meta {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 48px;
+  }
+
+  .cover-meta-item {
+    text-align: center;
+  }
+
+  .cover-meta-item .val {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+    display: block;
+  }
+
+  .cover-meta-item .lbl {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .divider-line {
+    width: 80px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--blue));
+    margin: 24px auto;
+    border-radius: 2px;
+  }
+
+  /* MAIN CONTENT */
+  .doc {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 80px 40px;
+  }
+
+  /* SECTION HEADERS */
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,107,0,0.1);
+    border: 1px solid rgba(255,107,0,0.25);
+    color: var(--accent);
+    padding: 5px 14px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  h2 {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.2;
+    margin-bottom: 20px;
+    color: #fff;
+  }
+
+  h2 span { color: var(--accent); }
+
+  h3 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    margin: 40px 0 14px;
+    letter-spacing: -0.5px;
+  }
+
+  h3.blue-head { color: var(--blue); }
+  h3.green-head { color: var(--green); }
+  h3.purple-head { color: var(--purple); }
+  h3.orange-head { color: var(--accent); }
+
+  h4 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 28px 0 10px;
+  }
+
+  p {
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    line-height: 1.8;
+  }
+
+  p strong { color: var(--text); font-weight: 600; }
+
+  /* SECTION DIVIDER */
+  .section-break {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 64px 0;
+  }
+
+  /* CALLOUT BOXES */
+  .callout {
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin: 28px 0;
+    border-left: 4px solid;
+  }
+
+  .callout.orange {
+    background: rgba(255,107,0,0.07);
+    border-color: var(--accent);
+  }
+
+  .callout.blue {
+    background: rgba(0,102,255,0.07);
+    border-color: var(--blue);
+  }
+
+  .callout.green {
+    background: rgba(0,200,83,0.07);
+    border-color: var(--green);
+  }
+
+  .callout.purple {
+    background: rgba(124,58,237,0.07);
+    border-color: var(--purple);
+  }
+
+  .callout-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .callout.orange .callout-title { color: var(--accent); }
+  .callout.blue .callout-title { color: var(--blue); }
+  .callout.green .callout-title { color: var(--green); }
+  .callout.purple .callout-title { color: var(--purple); }
+
+  .callout p { margin: 0; color: var(--text); }
+
+  /* CARDS GRID */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    margin: 28px 0;
+  }
+
+  .card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: rgba(255,107,0,0.4); }
+
+  .card-icon {
+    font-size: 28px;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .card h4 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 8px;
+  }
+
+  .card p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .card .aws-tag {
+    display: inline-block;
+    background: rgba(255,183,0,0.12);
+    border: 1px solid rgba(255,183,0,0.3);
+    color: var(--accent2);
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-top: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* PHASE BLOCKS */
+  .phase-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin: 28px 0;
+  }
+
+  .phase-header {
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .phase-header.phase1 { background: linear-gradient(90deg, rgba(0,200,83,0.15), transparent); border-bottom: 1px solid rgba(0,200,83,0.2); }
+  .phase-header.phase2 { background: linear-gradient(90deg, rgba(0,102,255,0.15), transparent); border-bottom: 1px solid rgba(0,102,255,0.2); }
+  .phase-header.phase3 { background: linear-gradient(90deg, rgba(255,107,0,0.15), transparent); border-bottom: 1px solid rgba(255,107,0,0.2); }
+  .phase-header.phase4 { background: linear-gradient(90deg, rgba(124,58,237,0.15), transparent); border-bottom: 1px solid rgba(124,58,237,0.2); }
+
+  .phase-num {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .phase1 .phase-num { background: rgba(0,200,83,0.2); color: var(--green); }
+  .phase2 .phase-num { background: rgba(0,102,255,0.2); color: var(--blue); }
+  .phase3 .phase-num { background: rgba(255,107,0,0.2); color: var(--accent); }
+  .phase4 .phase-num { background: rgba(124,58,237,0.2); color: var(--purple); }
+
+  .phase-title h3 { margin: 0; font-size: 18px; }
+  .phase-title p { margin: 2px 0 0; font-size: 13px; color: var(--text-muted); }
+
+  .phase-body { padding: 24px 28px; }
+
+  /* SERVICE LIST */
+  .service-list {
+    list-style: none;
+    display: grid;
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .service-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+
+  .service-list li .s-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .service-list li .s-content h5 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 3px;
+  }
+
+  .service-list li .s-content p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .service-list li .s-cost {
+    margin-left: auto;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .service-list li .s-cost .price {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green);
+    font-family: 'JetBrains Mono', monospace;
+    display: block;
+  }
+
+  .service-list li .s-cost .price-note {
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+
+  /* COST TABLES */
+  .cost-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface2);
+  }
+
+  .cost-table th {
+    background: var(--surface3);
+    padding: 14px 20px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cost-table td {
+    padding: 14px 20px;
+    border-bottom: 1px solid rgba(42,42,58,0.5);
+    font-size: 14px;
+    color: var(--text-muted);
+    vertical-align: top;
+  }
+
+  .cost-table tr:last-child td { border-bottom: none; }
+
+  .cost-table td:first-child { color: var(--text); font-weight: 600; }
+  .cost-table td.price-cell { color: var(--green); font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+  .cost-table td.total-cell { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 16px; }
+  .cost-table tr.total-row td { background: rgba(255,107,0,0.07); border-top: 1px solid rgba(255,107,0,0.2); }
+
+  /* ARCHITECTURE DIAGRAM */
+  .arch-diagram {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin: 28px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.9;
+    overflow-x: auto;
+  }
+
+  .arch-diagram .arch-title {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    font-weight: 700;
+  }
+
+  .arch-diagram .highlight { color: var(--accent2); font-weight: 600; }
+  .arch-diagram .blue-text { color: #5BA4FF; font-weight: 600; }
+  .arch-diagram .green-text { color: var(--green); font-weight: 600; }
+  .arch-diagram .purple-text { color: #A78BFA; font-weight: 600; }
+
+  /* SCALE TIMELINE */
+  .scale-timeline {
+    position: relative;
+    padding-left: 40px;
+    margin: 28px 0;
+  }
+
+  .scale-timeline::before {
+    content: '';
+    position: absolute;
+    left: 14px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--green), var(--blue), var(--accent), var(--purple));
+  }
+
+  .scale-item {
+    position: relative;
+    margin-bottom: 36px;
+  }
+
+  .scale-item::before {
+    content: '';
+    position: absolute;
+    left: -32px;
+    top: 8px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 3px solid var(--green);
+  }
+
+  .scale-item:nth-child(2)::before { border-color: var(--blue); }
+  .scale-item:nth-child(3)::before { border-color: var(--accent); }
+  .scale-item:nth-child(4)::before { border-color: var(--purple); }
+  .scale-item:nth-child(5)::before { border-color: var(--accent2); }
+
+  .scale-item .scale-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 6px;
+  }
+
+  .scale-item:nth-child(2) .scale-label { color: var(--blue); }
+  .scale-item:nth-child(3) .scale-label { color: var(--accent); }
+  .scale-item:nth-child(4) .scale-label { color: var(--purple); }
+  .scale-item:nth-child(5) .scale-label { color: var(--accent2); }
+
+  .scale-item h4 {
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 8px;
+  }
+
+  .scale-item p {
+    margin: 0 0 12px;
+    font-size: 14px;
+  }
+
+  .scale-item .cost-badge {
+    display: inline-block;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green);
+  }
+
+  /* TIPS */
+  .tip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .tip-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .tip-card .tip-num {
+    font-size: 32px;
+    font-weight: 900;
+    color: rgba(255,107,0,0.2);
+    line-height: 1;
+    margin-bottom: 10px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .tip-card h4 { font-size: 14px; font-weight: 700; color: var(--accent); margin: 0 0 8px; }
+  .tip-card p { font-size: 13px; margin: 0; color: var(--text-muted); }
+
+  /* FOOTER */
+  .footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 48px 40px;
+    text-align: center;
+  }
+
+  .footer h2 {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .footer p {
+    color: var(--text-dim);
+    font-size: 13px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  /* UTILITY */
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .text-orange { color: var(--accent); }
+  .text-blue { color: var(--blue); }
+  .text-green { color: var(--green); }
+  .text-white { color: #fff; }
+
+  ul.check-list {
+    list-style: none;
+    margin: 16px 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  ul.check-list li {
+    color: var(--text-muted);
+    font-size: 14px;
+    padding-left: 24px;
+    position: relative;
+  }
+
+  ul.check-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin: 24px 0;
+  }
+
+  @media (max-width: 640px) {
+    .doc { padding: 48px 20px; }
+    .two-col { grid-template-columns: 1fr; }
+    .cover { padding: 40px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ COVER ═══════════════════════════ -->
+<div class="cover">
+  <div class="cover-badge">Confidential Technical Blueprint · 2025–2026</div>
+  <h1>
+    <span class="orange">Smart</span><span class="blue">Gap</span><br/>
+    AWS Infrastructure<br/>Blueprint
+  </h1>
+  <div class="divider-line"></div>
+  <p class="cover-sub">
+    A complete, plain-language guide to how SmartGap is built on Amazon Web Services —
+    from Day 1 with 500 users to the day we reach 1,000,000.
+  </p>
+
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <span class="val">4</span>
+      <span class="lbl">Build Phases</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="val">$150</span>
+      <span class="lbl">Launch Cost/Mo</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="val">1M+</span>
+      <span class="lbl">User Capacity</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="val">AWS</span>
+      <span class="lbl">Cloud Platform</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ DOCUMENT BODY ═══════════════════════════ -->
+<div class="doc">
+
+  <!-- ── SECTION 0: WHAT IS THIS DOCUMENT ── -->
+  <div class="section-label">📋 About This Document</div>
+  <h2>What You Are <span>Reading</span></h2>
+  <p>
+    This document is the <strong>complete technical and financial infrastructure blueprint</strong> for the SmartGap platform —
+    written so that any person, whether a developer, investor, co-founder, or team member,
+    can fully understand what we are building, how it works, what it costs, and how it scales.
+  </p>
+  <p>
+    SmartGap is a <strong>virtual fatherhood and digital discipleship platform</strong> — a national movement to fill the
+    gap that the traditional educational system leaves behind. Think of it like Coursera meets Duolingo meets a
+    life-mentor, powered by AI, built for millions of young Nigerians and Africans.
+  </p>
+  <p>
+    This document covers the entire <strong>AWS cloud infrastructure</strong> — the database, video hosting,
+    AI personalization engine, community systems, security, and costs — from the very first day of launch
+    all the way to one million users and beyond.
+  </p>
+
+  <div class="callout orange">
+    <div class="callout-title">🔑 Core Principle</div>
+    <p>We are not building everything at once. We are building a solid foundation that starts lean and affordable,
+    then <strong>grows automatically</strong> as SmartGap grows — without rebuilding anything from scratch.
+    Every decision here is made with scale in mind from day one.</p>
+  </div>
+
+  <hr class="section-break"/>
+
+  <!-- ── SECTION 1: WHAT ARE WE BUILDING ── -->
+  <div class="section-label">🏗️ Section 1</div>
+  <h2>What SmartGap <span>Actually Is</span> — Technically</h2>
+
+  <p>
+    Before we talk about infrastructure, we must understand what the platform actually does — because
+    what it does determines what we need to build. SmartGap is not a simple website.
+    It is a <strong>multi-layered digital platform</strong> with six core technical functions:
+  </p>
+
+  <div class="cards">
+    <div class="card">
+      <span class="card-icon">🎥</span>
+      <h4>Video Learning Platform</h4>
+      <p>Modules, lectures, and emotional intro videos — like YouTube but private, structured, and gamified.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">🤖</span>
+      <h4>AI Personalization Engine</h4>
+      <p>The system reads each user's personality, adapts their pathway, gives them real-time feedback — like a personal father-figure in the machine.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">🏆</span>
+      <h4>Gamification System</h4>
+      <p>XP points, badges, streaks, leaderboards, levels, and certificates — like Duolingo but for life direction.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">👥</span>
+      <h4>Community Platform</h4>
+      <p>Smartan House — events, mentorship, Discord/WhatsApp integration, peer engagement, cohort groups.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">📝</span>
+      <h4>Assignment & Project Engine</h4>
+      <p>Users submit assignments, get reviewed, publish on LinkedIn, earn certificates signed by Smartandad.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">📊</span>
+      <h4>Analytics & Admin Dashboard</h4>
+      <p>See who's watching, who's dropping off, which modules convert, cohort progress, revenue data — all in real time.</p>
+    </div>
+  </div>
+
+  <p>
+    Each of these functions has a specific technical requirement. <strong>Together, they form the complete platform.</strong>
+    AWS provides specialized services for each one — and they all connect to each other.
+  </p>
+
+  <hr class="section-break"/>
+
+  <!-- ── SECTION 2: WHY AWS ── -->
+  <div class="section-label">☁️ Section 2</div>
+  <h2>Why We Are <span>Using AWS</span></h2>
+
+  <p>
+    AWS (Amazon Web Services) is the world's largest cloud computing platform. It powers Netflix, Coursera,
+    Airbnb, LinkedIn, and thousands of the world's most visited platforms. Here is exactly why SmartGap
+    is built on AWS and not any other platform:
+  </p>
+
+  <div class="cards">
+    <div class="card">
+      <span class="card-icon">📈</span>
+      <h4>Scales Automatically</h4>
+      <p>When 500 users become 500,000 overnight, AWS scales with them. You never "outgrow" it.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">🌍</span>
+      <h4>African Edge Coverage</h4>
+      <p>AWS has edge locations in Lagos, Johannesburg, and Cape Town — videos and pages load fast in Nigeria.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">💰</span>
+      <h4>Pay Only For What You Use</h4>
+      <p>In the beginning, costs are tiny. You only pay more as you grow and as revenue comes in.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">🔒</span>
+      <h4>Enterprise-Grade Security</h4>
+      <p>Used by banks, hospitals, governments. Your users' data and content are protected at the highest level.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">🤖</span>
+      <h4>Built-In AI Services</h4>
+      <p>AWS has Bedrock and SageMaker — AI engines we plug directly into SmartGap's personalization system.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">🎓</span>
+      <h4>Startup Credits</h4>
+      <p>Through AWS Activate, startups can receive up to $100,000 in free AWS credits — meaning we start for nearly free.</p>
+    </div>
+  </div>
+
+  <hr class="section-break"/>
+
+  <!-- ── SECTION 3: THE FULL INFRASTRUCTURE EXPLAINED ── -->
+  <div class="section-label">🧠 Section 3</div>
+  <h2>The Complete <span>Infrastructure</span> — Every Layer Explained</h2>
+
+  <p>
+    Think of the SmartGap infrastructure like a building. It has floors — and each floor does a specific job.
+    Below is every floor, what it does, what AWS service powers it, and why we chose it.
+  </p>
+
+  <!-- Layer 1 -->
+  <h3 class="blue-head">🗄️ Layer 1 — The Database (The Memory of SmartGap)</h3>
+  <p>
+    The database is where <strong>all information is stored</strong> — user accounts, lesson progress, assignment results,
+    badge records, payments, everything. SmartGap uses <strong>three types of databases</strong> working together,
+    because different types of data need different types of storage.
+  </p>
+
+  <ul class="service-list">
+    <li>
+      <span class="s-icon">🐘</span>
+      <div class="s-content">
+        <h5>Amazon RDS (PostgreSQL) — The Main Database</h5>
+        <p>This is the heart. It stores: all user profiles, enrolments, lesson progress, assignment submissions, payments, cohorts, and certificate records. It's organized, structured, and extremely reliable. It automatically backs itself up every single day. If one server goes down, a backup kicks in instantly.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">$26/mo</span>
+        <span class="price-note">at launch</span>
+      </div>
+    </li>
+    <li>
+      <span class="s-icon">⚡</span>
+      <div class="s-content">
+        <h5>Amazon ElastiCache (Redis) — The Speed Layer</h5>
+        <p>Imagine if every time a user opened their dashboard, the app had to go search the entire database. That's slow. Redis is a lightning-fast memory cache that stores frequently needed data temporarily — leaderboard rankings, XP scores, session logins — so pages load instantly even for 100,000 simultaneous users.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">$18/mo</span>
+        <span class="price-note">at launch</span>
+      </div>
+    </li>
+    <li>
+      <span class="s-icon">🧬</span>
+      <div class="s-content">
+        <h5>Amazon DynamoDB — The AI Data Store</h5>
+        <p>The AI personalization engine collects data about every user — personality quiz scores, learning patterns, behavioral signals, pathway preferences. This data is unstructured and changes constantly. DynamoDB handles this kind of data perfectly — it reads and writes in milliseconds and scales to billions of records without ever slowing down.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">$0–$5/mo</span>
+        <span class="price-note">at launch</span>
+      </div>
+    </li>
+  </ul>
+
+  <div class="callout blue">
+    <div class="callout-title">🏦 Plain Language Explanation</div>
+    <p>Think of RDS as a giant, organized filing cabinet for all official records. Redis is a sticky-note board on your desk — fast access to things you need right now. DynamoDB is a flexible notebook where the AI scribbles and reads user insights constantly.</p>
+  </div>
+
+  <!-- Layer 2 -->
+  <h3 class="orange-head">🎥 Layer 2 — Video Storage & Streaming (The Screen of SmartGap)</h3>
+  <p>
+    Video is the <strong>core product of SmartGap</strong>. Every module, every emotional intro, every lecture —
+    it must load fast, play smoothly, and be accessible only to enrolled users. This is the most critical
+    technical layer after the database. Here is how it works, step by step:
+  </p>
+
+  <ul class="service-list">
+    <li>
+      <span class="s-icon">🪣</span>
+      <div class="s-content">
+        <h5>Step 1 — Amazon S3 (Video Storage)</h5>
+        <p>Every video we record gets uploaded into Amazon S3 — a digital storage vault. S3 can store unlimited amounts of content cheaply. We organize it into folders: raw uploads, processed videos, thumbnails, and documents. It is infinitely scalable and never gets full.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">$2–$5/mo</span>
+        <span class="price-note">at launch</span>
+      </div>
+    </li>
+    <li>
+      <span class="s-icon">🔧</span>
+      <div class="s-content">
+        <h5>Step 2 — AWS Elemental MediaConvert (Video Processing)</h5>
+        <p>When a video is uploaded, MediaConvert automatically converts it into multiple quality versions: 1080p for fast internet users, 720p for medium, 480p and 360p for users on slow Nigerian networks. This is called Adaptive Bitrate Streaming — the same technology YouTube and Netflix use. A user in Kano on a weak data connection still watches smoothly.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">~$0.015/min</span>
+        <span class="price-note">per video processed</span>
+      </div>
+    </li>
+    <li>
+      <span class="s-icon">🌐</span>
+      <div class="s-content">
+        <h5>Step 3 — Amazon CloudFront CDN (Instant Video Delivery)</h5>
+        <p>CloudFront is AWS's Content Delivery Network. It copies your videos to servers all around the world — including edge locations in Lagos and Johannesburg. When a user clicks play, the video comes from the nearest server, not from a data center thousands of kilometres away. This is why videos load in seconds, not minutes.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">$10–$30/mo</span>
+        <span class="price-note">at launch</span>
+      </div>
+    </li>
+    <li>
+      <span class="s-icon">🔐</span>
+      <div class="s-content">
+        <h5>Step 4 — CloudFront Signed URLs (Content Protection)</h5>
+        <p>Every video link is locked. Only users who are logged in and enrolled can open a video. Each link expires automatically after a set time (e.g. 2 hours). This stops people from sharing links publicly or pirating SmartGap content. Your intellectual property — Abbaly's philosophy — is protected.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">Included</span>
+        <span class="price-note">in CloudFront</span>
+      </div>
+    </li>
+  </ul>
+
+  <!-- Layer 3 -->
+  <h3 class="green-head">⚙️ Layer 3 — Application Servers (The Brain of SmartGap)</h3>
+  <p>
+    The application server is where your <strong>actual code runs</strong> — the logic that decides what each user sees,
+    processes their actions, sends them to the right pathway, updates their progress, and talks to the database.
+  </p>
+
+  <ul class="service-list">
+    <li>
+      <span class="s-icon">📦</span>
+      <div class="s-content">
+        <h5>Amazon ECS with Fargate (Your App Servers — Serverless)</h5>
+        <p>Your backend code (Node.js or Python) is packaged into containers — like sealed boxes that can run anywhere. Fargate runs these containers without you ever managing a physical server. When traffic spikes on launch day and 10,000 people sign up in one hour, Fargate automatically spins up more containers to handle it. When traffic drops, it scales back down — and you stop paying for the extra capacity immediately.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">$30–$60/mo</span>
+        <span class="price-note">at launch</span>
+      </div>
+    </li>
+    <li>
+      <span class="s-icon">⚖️</span>
+      <div class="s-content">
+        <h5>Application Load Balancer (ALB) — The Traffic Director</h5>
+        <p>When millions of requests come in, the ALB distributes them evenly across your servers so no single server gets overwhelmed. It also handles HTTPS (secure connections), routes different types of requests to different services (e.g. video requests go one place, AI requests go another), and keeps the platform stable under heavy load.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">$18/mo</span>
+        <span class="price-note">base cost</span>
+      </div>
+    </li>
+    <li>
+      <span class="s-icon">🌍</span>
+      <div class="s-content">
+        <h5>Amazon Route 53 — Domain & DNS</h5>
+        <p>This is what connects smartgap.com (or whatever the domain is) to your AWS servers. Route 53 is AWS's DNS service — it directs users who type your URL to the correct server. It also provides health checks — if one server goes down, Route 53 automatically redirects traffic to a healthy one. Zero downtime.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">$0.50/mo</span>
+        <span class="price-note">per hosted zone</span>
+      </div>
+    </li>
+  </ul>
+
+  <!-- Layer 4 -->
+  <h3 class="purple-head">🤖 Layer 4 — AI Personalization Engine (The Father in the Machine)</h3>
+  <p>
+    This is what makes SmartGap different from every other learning platform on earth. The AI engine
+    reads each user's personality, adapts their learning path, gives them personalized feedback, and
+    shapes their journey with precision — like a father who knows his child deeply.
+  </p>
+
+  <div class="callout purple">
+    <div class="callout-title">🧠 How the AI Personalization Works — Step by Step</div>
+    <p>
+      1. User completes a personality and life-direction quiz on sign-up.<br/>
+      2. The quiz responses are sent to <strong>AWS Lambda</strong> (a serverless function that triggers automatically).<br/>
+      3. Lambda sends the data to <strong>Amazon Bedrock</strong> (AI engine) which analyzes personality traits, ambition type, learning style, and emotional profile.<br/>
+      4. The result is stored in <strong>DynamoDB</strong>.<br/>
+      5. The pathway engine reads this result and configures the user's personal dashboard — which modules appear first, what tone the content uses, what assignments are assigned.<br/>
+      6. As the user progresses, their behavior (what they rewatch, where they pause, what they skip) feeds back into the AI to further refine their pathway.<br/>
+      7. The user feels like the platform was built just for them.
+    </p>
+  </div>
+
+  <ul class="service-list">
+    <li>
+      <span class="s-icon">🔮</span>
+      <div class="s-content">
+        <h5>Amazon Bedrock (Phase 1 AI Engine)</h5>
+        <p>Bedrock gives us access to powerful AI models — Claude (Anthropic), Llama, and Amazon Titan — through a simple API. We use these models to analyze personality quiz responses, generate personalized feedback messages, adapt module scripts for different learning styles, and power the AI "father" voice. No need to train our own model — we plug directly into world-class AI.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">$0.003/query</span>
+        <span class="price-note">pay per use</span>
+      </div>
+    </li>
+    <li>
+      <span class="s-icon">⚡</span>
+      <div class="s-content">
+        <h5>AWS Lambda (Serverless Functions — The Triggers)</h5>
+        <p>Lambda runs code only when something happens — no idle server costs. Examples: when a user submits a quiz → Lambda triggers AI analysis. When a module is completed → Lambda updates XP, checks for badge eligibility, sends notification. When a certificate is earned → Lambda generates the PDF. Lambda handles thousands of these events per second with zero server management.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">~$0/mo</span>
+        <span class="price-note">free tier covers launch</span>
+      </div>
+    </li>
+    <li>
+      <span class="s-icon">🏋️</span>
+      <div class="s-content">
+        <h5>Amazon SageMaker (Phase 2 — Proprietary AI Model)</h5>
+        <p>After 6–12 months, once we have real SmartGap user data, we train our OWN AI model on SageMaker. This model learns what interventions work for what personality types specifically on our platform. This becomes our competitive moat — no competitor can replicate a model trained on millions of SmartGap user journeys. This is the Aristotle-level intelligence Abbaly speaks of.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">$0.12/hr</span>
+        <span class="price-note">training instances</span>
+      </div>
+    </li>
+  </ul>
+
+  <!-- Layer 5 -->
+  <h3 class="blue-head">📨 Layer 5 — Communications (How SmartGap Talks to Its Users)</h3>
+
+  <ul class="service-list">
+    <li>
+      <span class="s-icon">📧</span>
+      <div class="s-content">
+        <h5>Amazon SES — Transactional Emails</h5>
+        <p>Welcome emails, assignment notifications, certificate delivery, weekly progress summaries, event invitations — all sent through Amazon SES. It costs $0.10 per 1,000 emails. At 1 million users receiving 10 emails per month, that's $1,000/month — extremely affordable for the engagement it creates.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">$0.10/1K</span>
+        <span class="price-note">emails sent</span>
+      </div>
+    </li>
+    <li>
+      <span class="s-icon">🔔</span>
+      <div class="s-content">
+        <h5>Amazon SNS + Pinpoint — Push & SMS Notifications</h5>
+        <p>Push notifications for mobile app users ("Your assignment is due tomorrow"), SMS alerts for key milestones ("You've just unlocked Level 3, Soldier"), and broadcast messages to entire cohorts. Pinpoint also handles marketing campaigns and targeted messaging based on user behavior segments.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">$1/100K</span>
+        <span class="price-note">push notifications</span>
+      </div>
+    </li>
+    <li>
+      <span class="s-icon">⚡</span>
+      <div class="s-content">
+        <h5>AWS AppSync — Real-Time In-App Notifications</h5>
+        <p>When a user earns a badge, their screen lights up in real time — no page refresh needed. When a mentor replies to an assignment, the notification appears instantly. AppSync uses WebSocket technology to create a live connection between the user's browser and the server — the same technology that powers live chat and social media feeds.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">$4/M ops</span>
+        <span class="price-note">real-time events</span>
+      </div>
+    </li>
+  </ul>
+
+  <!-- Layer 6 -->
+  <h3 class="orange-head">🔐 Layer 6 — Security & Authentication (Protecting SmartGap)</h3>
+
+  <ul class="service-list">
+    <li>
+      <span class="s-icon">🪪</span>
+      <div class="s-content">
+        <h5>Amazon Cognito — User Authentication</h5>
+        <p>Every signup, login, password reset, and social login (Google, Apple) is handled by Cognito. It issues secure JWT tokens — digital ID cards that your app checks before showing any content. Cognito handles millions of users, manages roles (student, mentor, admin), and is SOC2 compliant — bank-grade authentication with zero extra engineering effort.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">Free → $0.0055</span>
+        <span class="price-note">per MAU after 50K</span>
+      </div>
+    </li>
+    <li>
+      <span class="s-icon">🛡️</span>
+      <div class="s-content">
+        <h5>AWS WAF + Shield — Attack Protection</h5>
+        <p>WAF (Web Application Firewall) blocks hacking attempts — SQL injection, cross-site scripting, and bot attacks. Shield Standard (free) protects against DDoS attacks — when bad actors try to crash your platform by sending millions of fake requests at once. Together, they keep SmartGap online even under attack.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">$5/mo</span>
+        <span class="price-note">WAF base + free Shield</span>
+      </div>
+    </li>
+    <li>
+      <span class="s-icon">🔑</span>
+      <div class="s-content">
+        <h5>AWS Secrets Manager — Credentials Vault</h5>
+        <p>All sensitive credentials — database passwords, API keys, payment gateway tokens — are stored in Secrets Manager, not in your code. Your application fetches them securely at runtime. If a developer's laptop is stolen, no credentials are exposed. This is standard practice for any serious platform.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">$0.40/secret</span>
+        <span class="price-note">per month</span>
+      </div>
+    </li>
+  </ul>
+
+  <!-- Layer 7 -->
+  <h3 class="green-head">📊 Layer 7 — Analytics (Understanding Your Users Deeply)</h3>
+
+  <ul class="service-list">
+    <li>
+      <span class="s-icon">🌊</span>
+      <div class="s-content">
+        <h5>Amazon Kinesis — Real-Time Event Streaming</h5>
+        <p>Every action a user takes — module played, assignment submitted, badge earned, button clicked — fires an event into Kinesis. Kinesis processes millions of these events per second in real time. Think of it as a high-speed river of data flowing continuously from user actions into our analytics warehouse.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">$0.015/hr</span>
+        <span class="price-note">per shard</span>
+      </div>
+    </li>
+    <li>
+      <span class="s-icon">🏢</span>
+      <div class="s-content">
+        <h5>Amazon Redshift — The Data Warehouse</h5>
+        <p>Redshift is where all the Kinesis events land and are organized for analysis. It allows you to ask powerful questions: "What is the completion rate for Module 7 among users who scored introvert on the personality quiz?" or "Which cohort has the highest LinkedIn assignment completion rate?" This powers the admin intelligence dashboard.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">$0.25/hr</span>
+        <span class="price-note">serverless</span>
+      </div>
+    </li>
+    <li>
+      <span class="s-icon">📈</span>
+      <div class="s-content">
+        <h5>Amazon QuickSight — Visual Dashboard</h5>
+        <p>QuickSight turns Redshift data into beautiful, interactive charts and dashboards. Abbaly and the leadership team can log in and see — right now — how many users are active, which modules have the highest drop-off, what the cohort completion rate is, where revenue is coming from, and what the AI pathway success rates are.</p>
+      </div>
+      <div class="s-cost">
+        <span class="price">$18/author/mo</span>
+        <span class="price-note">dashboard access</span>
+      </div>
+    </li>
+  </ul>
+
+  <hr class="section-break"/>
+
+  <!-- ── SECTION 4: ARCHITECTURE DIAGRAM ── -->
+  <div class="section-label">🗺️ Section 4</div>
+  <h2>The Full <span>Architecture Map</span></h2>
+  <p>Here is how every layer connects to every other layer — the complete SmartGap system in one view:</p>
+
+  <div class="arch-diagram">
+    <div class="arch-title">// SMARTGAP — COMPLETE AWS ARCHITECTURE</div>
+
+<span class="highlight">[ USER ]</span> (Browser / Mobile App / Nigeria / Anywhere)
+    │
+    ▼
+<span class="blue-text">[ Route 53 ]</span>  ←  DNS — Directs smartgap.com to the platform
+    │
+    ▼
+<span class="blue-text">[ CloudFront CDN ]</span>  ←  Edge servers in Lagos & globally (fast load times)
+    │
+    ├──────────── Static assets (HTML, CSS, JS, images)  →  served from <span class="highlight">S3</span>
+    │
+    ▼
+<span class="green-text">[ Application Load Balancer (ALB) ]</span>
+    │  Distributes traffic evenly across all app containers
+    │
+    ▼
+<span class="green-text">[ ECS Fargate Containers ]</span>  ←  Your backend application code runs here
+    │
+    ├── Auth Service     → talks to  <span class="highlight">Amazon Cognito</span>
+    ├── Module Service   → talks to  <span class="highlight">RDS PostgreSQL + ElastiCache Redis</span>
+    ├── AI Service       → talks to  <span class="highlight">Amazon Bedrock / SageMaker</span>
+    ├── Gamification     → talks to  <span class="highlight">ElastiCache Redis + RDS</span>
+    ├── Community        → talks to  <span class="highlight">AppSync (real-time)</span>
+    └── Assignment       → talks to  <span class="highlight">RDS + S3 (file uploads)</span>
+
+────────────────────── DATA LAYER ──────────────────────
+
+<span class="highlight">Amazon RDS (PostgreSQL)</span>    — Users, progress, payments, certificates
+<span class="highlight">Amazon DynamoDB</span>           — AI personality data, behavior patterns
+<span class="highlight">Amazon ElastiCache (Redis)</span> — Leaderboards, sessions, XP cache
+
+────────────────────── VIDEO PIPELINE ──────────────────
+
+<span class="highlight">Upload</span> → <span class="blue-text">S3 (raw)</span> → <span class="green-text">MediaConvert</span> → <span class="blue-text">S3 (processed)</span> → <span class="green-text">CloudFront</span> → <span class="highlight">User</span>
+                       (1080p/720p/480p/360p adaptive)
+
+────────────────────── AI PIPELINE ──────────────────────
+
+<span class="highlight">Quiz Submit</span> → <span class="blue-text">Lambda</span> → <span class="green-text">Bedrock (AI Analysis)</span> → <span class="blue-text">DynamoDB</span> → <span class="green-text">Pathway Engine</span> → <span class="highlight">User Dashboard</span>
+
+────────────────────── ANALYTICS PIPELINE ──────────────
+
+<span class="highlight">User Action</span> → <span class="blue-text">Kinesis</span> → <span class="green-text">Redshift</span> → <span class="blue-text">QuickSight</span> → <span class="highlight">Admin Dashboard</span>
+
+────────────────────── COMMUNICATIONS ──────────────────
+
+<span class="highlight">Triggers</span> → <span class="blue-text">SES</span> (email) + <span class="blue-text">SNS/Pinpoint</span> (SMS/push) + <span class="blue-text">AppSync</span> (real-time in-app)
+
+────────────────────── SECURITY PERIMETER ───────────────
+
+<span class="highlight">All traffic</span> passes through: <span class="green-text">AWS WAF</span> → <span class="green-text">Shield</span> → <span class="green-text">Cognito Auth</span>
+All secrets stored in: <span class="green-text">AWS Secrets Manager</span>
+All activity logged in: <span class="green-text">CloudTrail</span>
+  </div>
+
+  <hr class="section-break"/>
+
+  <!-- ── SECTION 5: BUILD PHASES ── -->
+  <div class="section-label">🚀 Section 5</div>
+  <h2>The Build <span>Phases</span> — From Zero to Grand Master</h2>
+  <p>
+    This is how we build SmartGap — not all at once, but in disciplined phases. Each phase is
+    <strong>fully functional and live</strong>. Each phase is also <strong>designed to handle the next phase's scale</strong>.
+    We never rebuild from scratch — we upgrade.
+  </p>
+
+  <!-- Phase 1 -->
+  <div class="phase-block">
+    <div class="phase-header phase1">
+      <div class="phase-num">1</div>
+      <div class="phase-title">
+        <h3 class="text-green">🟢 Phase 1 — Launch Foundation</h3>
+        <p>Target: 0 → 5,000 Users &nbsp;|&nbsp; Timeline: January – February 2026</p>
+      </div>
+    </div>
+    <div class="phase-body">
+      <p><strong>Goal:</strong> Get SmartGap live with a real, working platform that can onboard the first cohort of users, deliver video modules, run the gamification system, and collect meaningful data — all at minimal cost.</p>
+
+      <h4>What We Build in Phase 1:</h4>
+      <ul class="check-list">
+        <li>User authentication (signup, login, roles) via Amazon Cognito</li>
+        <li>Backend API running on ECS Fargate (2 containers to start — cheap)</li>
+        <li>PostgreSQL database on RDS (t3.medium instance — small and affordable)</li>
+        <li>Redis cache on ElastiCache (t3.micro — smallest available)</li>
+        <li>First 20 modules uploaded to S3, processed through MediaConvert, served via CloudFront</li>
+        <li>Basic gamification: XP, badges, streaks — stored in Redis + RDS</li>
+        <li>Assignment submission system (file upload to S3)</li>
+        <li>Certificate generator (Lambda function creates PDF on milestone)</li>
+        <li>Email notifications via SES (welcome, progress, assignments)</li>
+        <li>Admin dashboard (basic — Google Analytics + simple QuickSight)</li>
+        <li>Landing page on CloudFront + S3 (loads in under 1 second)</li>
+        <li>AI v1: personality quiz → Bedrock analysis → pathway assignment (basic branching)</li>
+      </ul>
+
+      <h4>What We Do NOT Build Yet (Phase 2+):</h4>
+      <ul class="check-list">
+        <li>Full AI personalization v2 (real-time adaptive — Phase 2)</li>
+        <li>Mobile app (Phase 2)</li>
+        <li>Token/earn-while-you-learn system (Phase 3)</li>
+        <li>Proprietary SageMaker AI model (Phase 3)</li>
+        <li>Full analytics warehouse with Redshift (Phase 2)</li>
+      </ul>
+
+      <div class="callout green">
+        <div class="callout-title">✅ Phase 1 Success Criteria</div>
+        <p>500–5,000 users can sign up, complete the personality quiz, get assigned a personalized pathway, watch their modules, submit assignments, earn XP and badges, and feel the SmartGap identity. The platform is stable, fast, and secure. Abbaly can see live user counts and progress from an admin dashboard.</p>
+      </div>
+
+      <h4>Phase 1 Monthly AWS Cost Breakdown:</h4>
+      <table class="cost-table">
+        <thead>
+          <tr>
+            <th>AWS Service</th>
+            <th>What It Does</th>
+            <th>Monthly Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>RDS PostgreSQL (t3.medium)</td><td>Main database</td><td class="price-cell">$26</td></tr>
+          <tr><td>ElastiCache Redis (t3.micro)</td><td>Speed cache</td><td class="price-cell">$18</td></tr>
+          <tr><td>ECS Fargate (2 containers)</td><td>App servers</td><td class="price-cell">$35</td></tr>
+          <tr><td>Application Load Balancer</td><td>Traffic director</td><td class="price-cell">$18</td></tr>
+          <tr><td>S3 Storage (videos + assets)</td><td>All files stored</td><td class="price-cell">$5</td></tr>
+          <tr><td>CloudFront CDN</td><td>Fast delivery</td><td class="price-cell">$15</td></tr>
+          <tr><td>MediaConvert</td><td>Video processing</td><td class="price-cell">$10</td></tr>
+          <tr><td>Amazon Cognito</td><td>Auth (free tier)</td><td class="price-cell">$0</td></tr>
+          <tr><td>Amazon Bedrock (AI)</td><td>Personalization queries</td><td class="price-cell">$5</td></tr>
+          <tr><td>AWS Lambda</td><td>Triggers (free tier)</td><td class="price-cell">$0</td></tr>
+          <tr><td>Amazon SES (emails)</td><td>Notifications</td><td class="price-cell">$2</td></tr>
+          <tr><td>Route 53</td><td>Domain DNS</td><td class="price-cell">$1</td></tr>
+          <tr><td>Secrets Manager</td><td>Security</td><td class="price-cell">$2</td></tr>
+          <tr><td>WAF + Shield Standard</td><td>Attack protection</td><td class="price-cell">$5</td></tr>
+          <tr class="total-row">
+            <td colspan="2"><strong>TOTAL — Phase 1 Monthly</strong></td>
+            <td class="total-cell">~$142/mo</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout green">
+        <div class="callout-title">💡 AWS Activate — Free Credits</div>
+        <p>Apply for <strong>AWS Activate for Startups</strong> immediately. You can receive up to <strong>$5,000 – $100,000</strong> in free AWS credits depending on your startup status and program. Phase 1 could cost literally $0 out of pocket while you use credits. Apply at: aws.amazon.com/activate</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 2 -->
+  <div class="phase-block">
+    <div class="phase-header phase2">
+      <div class="phase-num">2</div>
+      <div class="phase-title">
+        <h3 class="text-blue">🔵 Phase 2 — Growth Engine</h3>
+        <p>Target: 5,000 → 50,000 Users &nbsp;|&nbsp; Timeline: March – June 2026</p>
+      </div>
+    </div>
+    <div class="phase-body">
+      <p><strong>Goal:</strong> SmartGap is live and growing. Now we add the systems that turn good users into loyal disciples — deeper AI, a mobile app, advanced analytics, and the community engine at full power.</p>
+
+      <h4>What We Add in Phase 2:</h4>
+      <ul class="check-list">
+        <li>AI personalization v2 — real-time adaptive pathways based on behavior data</li>
+        <li>Full analytics pipeline: Kinesis → Redshift → QuickSight dashboard for leadership</li>
+        <li>Mobile app (React Native) — deployed via AWS Amplify</li>
+        <li>Upgrade RDS to r6g.large (more users, faster queries)</li>
+        <li>Add read replicas to RDS (separate reading traffic from writing — faster dashboard loads)</li>
+        <li>SMS notifications via Pinpoint for Nigerian users</li>
+        <li>Full community module — mentor assignment, cohort grouping, discussion boards</li>
+        <li>LinkedIn publishing integration — completed assignments auto-posted to LinkedIn</li>
+        <li>Ambassador portal — track referrals, commissions, ambassador leaderboards</li>
+        <li>Payment integration — Paystack (Nigeria) + Stripe (international) connected to RDS</li>
+      </ul>
+
+      <h4>Phase 2 Monthly AWS Cost Breakdown:</h4>
+      <table class="cost-table">
+        <thead>
+          <tr>
+            <th>AWS Service (Upgraded)</th>
+            <th>Change from Phase 1</th>
+            <th>Monthly Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>RDS PostgreSQL (r6g.large + replica)</td><td>Upgraded + read replica added</td><td class="price-cell">$180</td></tr>
+          <tr><td>ElastiCache Redis (r6g.large)</td><td>Upgraded for 50K users</td><td class="price-cell">$90</td></tr>
+          <tr><td>ECS Fargate (auto-scale 2–10 containers)</td><td>Auto-scales with traffic</td><td class="price-cell">$120</td></tr>
+          <tr><td>S3 + MediaConvert (more content)</td><td>More videos, more storage</td><td class="price-cell">$40</td></tr>
+          <tr><td>CloudFront (50K users streaming)</td><td>Much higher traffic</td><td class="price-cell">$200</td></tr>
+          <tr><td>Kinesis + Redshift (analytics)</td><td>New addition</td><td class="price-cell">$100</td></tr>
+          <tr><td>Bedrock AI (50K queries/mo)</td><td>More users, more AI calls</td><td class="price-cell">$150</td></tr>
+          <tr><td>SES + SNS + Pinpoint</td><td>Email + SMS at scale</td><td class="price-cell">$80</td></tr>
+          <tr><td>QuickSight (analytics dashboard)</td><td>New addition</td><td class="price-cell">$36</td></tr>
+          <tr><td>Cognito (50K users)</td><td>Free tier covers this</td><td class="price-cell">$0</td></tr>
+          <tr><td>Other (WAF, Route 53, Lambda, etc.)</td><td>Minor increases</td><td class="price-cell">$50</td></tr>
+          <tr class="total-row">
+            <td colspan="2"><strong>TOTAL — Phase 2 Monthly</strong></td>
+            <td class="total-cell">~$1,046/mo</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Phase 3 -->
+  <div class="phase-block">
+    <div class="phase-header phase3">
+      <div class="phase-num">3</div>
+      <div class="phase-title">
+        <h3 class="text-orange">🟠 Phase 3 — National Scale</h3>
+        <p>Target: 50,000 → 500,000 Users &nbsp;|&nbsp; Timeline: July – December 2026</p>
+      </div>
+    </div>
+    <div class="phase-body">
+      <p><strong>Goal:</strong> SmartGap is now a national movement. Infrastructure must handle hundreds of thousands of concurrent users without breaking a sweat. The proprietary AI model begins training. Token system launches.</p>
+
+      <h4>Key Infrastructure Upgrades:</h4>
+      <ul class="check-list">
+        <li>RDS upgraded to r6g.2xlarge + multiple read replicas for different geographic regions</li>
+        <li>Multi-region deployment — AWS infrastructure in multiple regions to reduce latency nationally</li>
+        <li>Amazon SageMaker — begin training proprietary SmartGap AI on 6+ months of real user data</li>
+        <li>Token system — blockchain integration or internal points economy launched (Earn While You Learn)</li>
+        <li>AWS Global Accelerator — routes users to the nearest healthy endpoint worldwide</li>
+        <li>Full disaster recovery setup — automated failover to backup region if primary goes down</li>
+        <li>Advanced monitoring via Amazon CloudWatch — real-time alerts for any performance degradation</li>
+        <li>Amazon Inspector — automated security vulnerability scanning across all infrastructure</li>
+      </ul>
+
+      <h4>Phase 3 Monthly AWS Cost Estimate:</h4>
+      <table class="cost-table">
+        <thead>
+          <tr><th>Category</th><th>Monthly Cost</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Database layer (RDS + replicas + DynamoDB)</td><td class="price-cell">$800</td></tr>
+          <tr><td>Compute (ECS scaling 10–50 containers)</td><td class="price-cell">$1,200</td></tr>
+          <tr><td>Video (S3 + CloudFront at massive scale)</td><td class="price-cell">$2,500</td></tr>
+          <tr><td>AI (Bedrock + SageMaker training)</td><td class="price-cell">$1,500</td></tr>
+          <tr><td>Analytics (Kinesis + Redshift + QuickSight)</td><td class="price-cell">$600</td></tr>
+          <tr><td>Communications (SES + Pinpoint at scale)</td><td class="price-cell">$400</td></tr>
+          <tr><td>Security + monitoring</td><td class="price-cell">$300</td></tr>
+          <tr><td>Other services</td><td class="price-cell">$200</td></tr>
+          <tr class="total-row">
+            <td><strong>TOTAL — Phase 3 Monthly</strong></td>
+            <td class="total-cell">~$7,500/mo</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Phase 4 -->
+  <div class="phase-block">
+    <div class="phase-header phase4">
+      <div class="phase-num">4</div>
+      <div class="phase-title">
+        <h3 class="text-white" style="color:#A78BFA">🟣 Phase 4 — The Grand Master</h3>
+        <p>Target: 500,000 → 1,000,000+ Users &nbsp;|&nbsp; Timeline: 2027 and Beyond</p>
+      </div>
+    </div>
+    <div class="phase-body">
+      <p><strong>Goal:</strong> SmartGap is a continental platform — potentially across West Africa and beyond. The AI model is fully proprietary. The platform is a self-sustaining movement, a virtual university, a cultural institution.</p>
+
+      <h4>Grand Master Infrastructure:</h4>
+      <ul class="check-list">
+        <li>Full multi-region AWS deployment (Lagos, Johannesburg, London as primary regions)</li>
+        <li>Amazon Aurora (Serverless v2) replacing RDS — Aurora auto-scales the database itself with no manual intervention</li>
+        <li>SmartGap's proprietary AI model fully trained and deployed on SageMaker — the most personalized learning AI in Africa</li>
+        <li>Real-time UI — AppSync GraphQL subscriptions making the platform feel live and alive at all times</li>
+        <li>Full CDN coverage — CloudFront optimized for pan-African delivery</li>
+        <li>Enterprise analytics — Redshift ML (machine learning directly on the data warehouse)</li>
+        <li>AWS Marketplace presence — SmartGap API as a product other platforms can integrate</li>
+      </ul>
+
+      <h4>Phase 4 Monthly AWS Cost Estimate:</h4>
+      <table class="cost-table">
+        <thead>
+          <tr><th>Category</th><th>Monthly Cost</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Database layer (Aurora + multi-region)</td><td class="price-cell">$5,000</td></tr>
+          <tr><td>Compute (auto-scaling global)</td><td class="price-cell">$8,000</td></tr>
+          <tr><td>Video (1M users streaming daily)</td><td class="price-cell">$25,000</td></tr>
+          <tr><td>AI (proprietary SageMaker model)</td><td class="price-cell">$8,000</td></tr>
+          <tr><td>Analytics + BI</td><td class="price-cell">$3,000</td></tr>
+          <tr><td>Communications (massive scale)</td><td class="price-cell">$5,000</td></tr>
+          <tr><td>Security + compliance</td><td class="price-cell">$3,000</td></tr>
+          <tr><td>Other</td><td class="price-cell">$3,000</td></tr>
+          <tr class="total-row">
+            <td><strong>TOTAL — Phase 4 Monthly</strong></td>
+            <td class="total-cell">~$60,000/mo</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout orange">
+        <div class="callout-title">📌 Important Context on Phase 4 Costs</div>
+        <p>At 1 million users paying even ₦5,000/month ($3/month), monthly revenue is <strong>$3,000,000</strong>.
+        AWS costs of $60,000 represent just <strong>2%</strong> of revenue. This is well within industry standard for SaaS platforms (typically 10–20% of revenue on infrastructure). The platform pays for itself many times over.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="section-break"/>
+
+  <!-- ── SECTION 6: SCALE TIMELINE ── -->
+  <div class="section-label">📈 Section 6</div>
+  <h2>The <span>Scale Timeline</span> — What Changes As You Grow</h2>
+
+  <div class="scale-timeline">
+    <div class="scale-item">
+      <div class="scale-label">Launch Month · Phase 1</div>
+      <h4>500 – 5,000 Users</h4>
+      <p>2 ECS containers. RDS t3.medium. Redis t3.micro. Basic CloudFront. AI v1. Everything fits comfortably. Zero performance issues. Platform runs smooth.</p>
+      <div class="cost-badge">~$142/month AWS</div>
+    </div>
+
+    <div class="scale-item">
+      <div class="scale-label">Month 3–6 · Phase 2 begins</div>
+      <h4>5,000 – 50,000 Users</h4>
+      <p>ECS auto-scales to 4–8 containers automatically. RDS upgraded to r6g.large. Read replica added. Redis upgraded. Analytics pipeline activates. AI v2 begins. Costs rise, but so does revenue.</p>
+      <div class="cost-badge">~$1,000–1,500/month AWS</div>
+    </div>
+
+    <div class="scale-item">
+      <div class="scale-label">Month 6–12 · Phase 3 begins</div>
+      <h4>50,000 – 500,000 Users</h4>
+      <p>ECS scales to 20–40 containers dynamically. RDS r6g.2xlarge + multiple replicas. CloudFront handling millions of requests daily. SageMaker model training begins. Multi-region deployment starts.</p>
+      <div class="cost-badge">~$5,000–10,000/month AWS</div>
+    </div>
+
+    <div class="scale-item">
+      <div class="scale-label">Year 2 · Phase 4</div>
+      <h4>500,000 – 1,000,000+ Users</h4>
+      <p>Aurora serverless database scales automatically. Global CDN fully optimized. Proprietary AI model deployed at scale. Platform operates across multiple AWS regions. SmartGap is a continental movement.</p>
+      <div class="cost-badge">~$40,000–80,000/month AWS</div>
+    </div>
+
+    <div class="scale-item">
+      <div class="scale-label">The Vision · Aristotle Level</div>
+      <h4>Multi-Country · Pan-African</h4>
+      <p>AWS has no ceiling. The infrastructure you are building today will support 10 million users with the same foundational architecture — just bigger numbers on the same services. This is the power of cloud-native design.</p>
+      <div class="cost-badge">Scales infinitely with revenue</div>
+    </div>
+  </div>
+
+  <hr class="section-break"/>
+
+  <!-- ── SECTION 7: COST SUMMARY TABLE ── -->
+  <div class="section-label">💰 Section 7</div>
+  <h2>Complete <span>Cost Summary</span> — All Phases</h2>
+
+  <table class="cost-table">
+    <thead>
+      <tr>
+        <th>Phase</th>
+        <th>Users</th>
+        <th>Timeline</th>
+        <th>AWS Monthly</th>
+        <th>AWS Annual</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>🟢 Phase 1 — Launch</td>
+        <td>0 – 5,000</td>
+        <td>Jan–Feb 2026</td>
+        <td class="price-cell">~$142</td>
+        <td class="price-cell">~$1,700</td>
+      </tr>
+      <tr>
+        <td>🔵 Phase 2 — Growth</td>
+        <td>5K – 50,000</td>
+        <td>Mar–Jun 2026</td>
+        <td class="price-cell">~$1,046</td>
+        <td class="price-cell">~$12,500</td>
+      </tr>
+      <tr>
+        <td>🟠 Phase 3 — National</td>
+        <td>50K – 500K</td>
+        <td>Jul–Dec 2026</td>
+        <td class="price-cell">~$7,500</td>
+        <td class="price-cell">~$90,000</td>
+      </tr>
+      <tr>
+        <td>🟣 Phase 4 — Grand Master</td>
+        <td>500K – 1M+</td>
+        <td>2027+</td>
+        <td class="price-cell">~$60,000</td>
+        <td class="price-cell">~$720,000</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout green">
+    <div class="callout-title">💡 Cost Reduction Strategies — How We Keep Costs Lower</div>
+    <p>
+      <strong>1. AWS Activate Credits:</strong> Apply immediately. Up to $100,000 free credits covers Phases 1 and 2 entirely.<br/><br/>
+      <strong>2. Reserved Instances:</strong> Once Phase 2 starts, commit to 1-year RDS and ElastiCache reservations. Saves 30–40%.<br/><br/>
+      <strong>3. S3 Intelligent-Tiering:</strong> Old modules automatically move to cheaper storage tiers. Saves 50%+ on storage.<br/><br/>
+      <strong>4. Spot Instances for Non-Critical Work:</strong> Use Spot instances for video processing and AI training jobs. Saves 60–90%.<br/><br/>
+      <strong>5. CloudFront Savings Bundle:</strong> At high traffic volume, negotiate an AWS enterprise pricing agreement for CloudFront. Significant discounts available at scale.
+    </p>
+  </div>
+
+  <hr class="section-break"/>
+
+  <!-- ── SECTION 8: WHERE TO START ── -->
+  <div class="section-label">🛠️ Section 8</div>
+  <h2>Where We <span>Start Right Now</span> — The First 30 Days of Building</h2>
+
+  <p>
+    This is the exact build sequence for Phase 1. These are the actions to take,
+    in order, to go from nothing to a live SmartGap platform capable of handling
+    the first cohort of users.
+  </p>
+
+  <div class="phase-block">
+    <div class="phase-header phase1">
+      <div class="phase-num">📅</div>
+      <div class="phase-title">
+        <h3 class="text-green">Week 1 — AWS Foundation Setup</h3>
+        <p>Setting up the account, security, and core services</p>
+      </div>
+    </div>
+    <div class="phase-body">
+      <ul class="check-list">
+        <li>Create AWS account. Enable MFA on root account immediately (critical security step).</li>
+        <li>Apply for AWS Activate startup credits at aws.amazon.com/activate</li>
+        <li>Set up AWS Budgets — alert at $50, $100, $200 monthly spend so there are zero surprises</li>
+        <li>Create IAM users with least-privilege permissions (never use root account for daily work)</li>
+        <li>Set up VPC (Virtual Private Cloud) — your private network inside AWS where all services live</li>
+        <li>Launch RDS PostgreSQL (t3.medium, Multi-AZ enabled, automated backups on)</li>
+        <li>Launch ElastiCache Redis (t3.micro)</li>
+        <li>Create S3 buckets: smartgap-videos-raw, smartgap-videos-processed, smartgap-assets, smartgap-assignments</li>
+        <li>Set up Amazon Cognito user pool — configure signup fields, verification emails, roles</li>
+        <li>Configure Route 53 with the SmartGap domain</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-block">
+    <div class="phase-header phase1">
+      <div class="phase-num">📅</div>
+      <div class="phase-title">
+        <h3 class="text-green">Week 2 — Backend & Video Pipeline</h3>
+        <p>Getting the core application and video system live</p>
+      </div>
+    </div>
+    <div class="phase-body">
+      <ul class="check-list">
+        <li>Build backend API (Node.js or Python/FastAPI) — containerize it with Docker</li>
+        <li>Push container to Amazon ECR (Elastic Container Registry — AWS's Docker hub)</li>
+        <li>Deploy first ECS Fargate service — 2 containers, connected to RDS and Redis</li>
+        <li>Set up Application Load Balancer — point domain to ALB</li>
+        <li>Configure HTTPS certificate via AWS Certificate Manager (free SSL)</li>
+        <li>Upload first 5 test videos to S3 — configure MediaConvert job template</li>
+        <li>Set up CloudFront distribution — connect to S3, configure signed URLs</li>
+        <li>Test full video pipeline: upload → process → serve → play in browser</li>
+        <li>Configure SES — verify domain, set up welcome email template</li>
+        <li>Store all secrets (DB password, API keys) in AWS Secrets Manager</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-block">
+    <div class="phase-header phase1">
+      <div class="phase-num">📅</div>
+      <div class="phase-title">
+        <h3 class="text-green">Week 3 — AI, Gamification & Content</h3>
+        <p>Adding the SmartGap-unique features</p>
+      </div>
+    </div>
+    <div class="phase-body">
+      <ul class="check-list">
+        <li>Connect Amazon Bedrock — set up personality quiz analysis Lambda function</li>
+        <li>Build pathway engine — quiz result → module sequence assignment in RDS</li>
+        <li>Build gamification engine — XP rules, badge definitions, streak logic (stored in Redis)</li>
+        <li>Build certificate generator — Lambda function that creates PDF certificates on completion</li>
+        <li>Upload first 20 modules through the video pipeline</li>
+        <li>Build assignment submission system — file upload to S3, metadata in RDS</li>
+        <li>Set up DynamoDB for AI behavior data collection</li>
+        <li>Configure AppSync for real-time badge notifications in-app</li>
+        <li>Set up basic CloudWatch monitoring — alerts for errors and high CPU</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-block">
+    <div class="phase-header phase1">
+      <div class="phase-num">📅</div>
+      <div class="phase-title">
+        <h3 class="text-green">Week 4 — Testing, Security & Launch Prep</h3>
+        <p>Making it bulletproof before it goes public</p>
+      </div>
+    </div>
+    <div class="phase-body">
+      <ul class="check-list">
+        <li>Enable AWS WAF on the CloudFront distribution and ALB</li>
+        <li>Configure AWS Shield Standard (free — enables automatically)</li>
+        <li>Run load test simulating 2,000 simultaneous users — identify and fix bottlenecks</li>
+        <li>Test AI personalization flow end-to-end: quiz → AI analysis → pathway → dashboard</li>
+        <li>Test video playback on slow Nigerian connections (throttle browser to 3G and test)</li>
+        <li>Run security scan via AWS Inspector</li>
+        <li>Set up CloudTrail audit logging (every action in the AWS account is recorded)</li>
+        <li>Final review of all IAM permissions — remove anything unnecessary</li>
+        <li>Enable RDS automated snapshots to verify backup restoration works</li>
+        <li>LAUNCH — onboard beta testers, watch CloudWatch dashboards in real time</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="section-break"/>
+
+  <!-- ── SECTION 9: TIPS ── -->
+  <div class="section-label">🎯 Section 9</div>
+  <h2>Critical <span>Principles</span> For the Builder</h2>
+
+  <div class="tip-grid">
+    <div class="tip-card">
+      <div class="tip-num">01</div>
+      <h4>Build Cloud-Native From Day One</h4>
+      <p>Every service chosen is managed and auto-scaling. There are no manual servers to babysit. This means you focus on the product, not the infrastructure.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">02</div>
+      <h4>Never Put Secrets in Code</h4>
+      <p>Every password, API key, and token lives in AWS Secrets Manager. Code only reads from Secrets Manager at runtime. This is non-negotiable.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">03</div>
+      <h4>Monitor Everything From Launch</h4>
+      <p>CloudWatch dashboards and alarms are set up on Day 1, not after something breaks. You want to know about a problem before a user reports it.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">04</div>
+      <h4>Use Infrastructure as Code (IaC)</h4>
+      <p>Use AWS CDK or Terraform to define your infrastructure as code. This means your entire AWS setup can be recreated in minutes if needed — and versioned like your application code.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">05</div>
+      <h4>Set Budget Alerts Immediately</h4>
+      <p>AWS bills can surprise you. Set alerts at $50, $100, $200 before you spend anything. This gives you full cost visibility from day one.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">06</div>
+      <h4>Your Data Is Your Moat</h4>
+      <p>Every user interaction stored in DynamoDB and Redshift is future training data for your proprietary AI model. Collect everything from day one — even if you don't use it until Phase 3.</p>
+    </div>
+  </div>
+
+  <hr class="section-break"/>
+
+  <!-- ── CERTIFICATION PATH ── -->
+  <div class="section-label">🎓 Section 10</div>
+  <h2>Your <span>Mastery Path</span> — Becoming an AWS Expert</h2>
+
+  <p>
+    As the developer and founder of this movement, becoming deeply expert in AWS is a strategic asset.
+    Here is the exact learning path, in order:
+  </p>
+
+  <div class="scale-timeline">
+    <div class="scale-item">
+      <div class="scale-label">Step 1 — 2 Weeks</div>
+      <h4>AWS Cloud Practitioner Certification</h4>
+      <p>The foundational layer. Covers all core AWS concepts, terminology, pricing models, and the shared responsibility model. This gives you the language to speak fluently about everything in this document.</p>
+      <div class="cost-badge">Exam: $100 USD</div>
+    </div>
+    <div class="scale-item">
+      <div class="scale-label">Step 2 — 4–6 Weeks</div>
+      <h4>AWS Solutions Architect Associate (SAA-C03)</h4>
+      <p>This is the most important certification for SmartGap. It covers every service in this blueprint in depth — databases, compute, storage, networking, security, and cost optimization. Pass this and you understand SmartGap's infrastructure completely.</p>
+      <div class="cost-badge">Exam: $150 USD</div>
+    </div>
+    <div class="scale-item">
+      <div class="scale-label">Step 3 — Ongoing</div>
+      <h4>Deep Dives: Specific Services</h4>
+      <p>Study each service we use in depth: Week 1 — RDS + DynamoDB. Week 2 — ECS + Fargate. Week 3 — CloudFront + S3 + MediaConvert. Week 4 — Bedrock + SageMaker. Best resources: Stephane Maarek's Udemy courses and AWS official documentation.</p>
+      <div class="cost-badge">Udemy: ~$15/course</div>
+    </div>
+    <div class="scale-item">
+      <div class="scale-label">Step 4 — Parallel with Building</div>
+      <h4>Build the SmartGap Prototype on AWS</h4>
+      <p>Theory and practice together. As you study each service, implement it in the SmartGap platform immediately. Your hands-on experience on a real platform will teach you more than any course.</p>
+      <div class="cost-badge">AWS Free Tier</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── FOOTER ── -->
+<div class="footer">
+  <h2>Father the Country.</h2>
+  <div class="divider-line"></div>
+  <p>This infrastructure is not just a technical plan. It is the machine behind a movement. Built right, it will carry SmartGap from 500 users to one million — and beyond — without ever needing to be rebuilt from scratch. The foundation is solid. The vision is clear. Let's build.</p>
+  <br/>
+  <p style="color:#2A2A3A; font-size:11px; margin-top:24px;">SmartGap · Smartan House · Confidential Infrastructure Blueprint · December 2025</p>
+</div>
+
+</body>
+</html>
